@@ -18,7 +18,7 @@ box-shadow:0 5px 20px rgba(0,0,0,0.08);
 
 .profile-img{
 width:100px;height:100px;border-radius:50%;
-border:4px solid #2d89ff;object-fit:cover;
+border:4px solid #2d89ff;
 }
 
 .status{
@@ -96,33 +96,9 @@ display:inline-block;animation:spin 1s linear infinite;
 </div>
 
 <div class="cards">
-<div class="card"><h4>Total Sold</h4><div class="value" id="sold">15</div></div>
-<div class="card"><h4>Total Earnings</h4><div class="value" id="earn">$211</div></div>
-<div class="card"><h4>Active Orders</h4><div class="value">3</div></div>
+<div class="card"><h4>Total Sold</h4><div class="value" id="sold"></div></div>
+<div class="card"><h4>Total Earnings</h4><div class="value" id="earn"></div></div>
 <div class="card"><h4>Withdraw</h4><button onclick="openWithdraw()">Withdraw</button></div>
-</div>
-
-<div class="sales-section">
-<h3>Recent Sales</h3>
-<table>
-<thead>
-<tr><th>Image</th><th>Buyer</th><th>Date</th><th>Earnings</th></tr>
-</thead>
-<tbody id="salesTable">
-
-<tr><td>Gaming Banner</td><td>Ali</td><td>20 Apr</td><td class="earn">$15</td></tr>
-<tr><td>Crypto Design</td><td>Usman</td><td>21 Apr</td><td class="earn">$18</td></tr>
-<tr><td>Logo Pack</td><td>Ahmed</td><td>22 Apr</td><td class="earn">$20</td></tr>
-<tr><td>Thumbnail</td><td>Zain</td><td>23 Apr</td><td class="earn">$12</td></tr>
-<tr><td>Banner Pro</td><td>Hassan</td><td>24 Apr</td><td class="earn">$14</td></tr>
-<tr><td>YT Cover</td><td>Bilal</td><td>25 Apr</td><td class="earn">$16</td></tr>
-<tr><td>Ad Creative</td><td>Sara</td><td>26 Apr</td><td class="earn">$10</td></tr>
-<tr><td>Gaming Pack</td><td>Areeba</td><td>27 Apr</td><td class="earn">$18</td></tr>
-<tr><td>Thumbnail HD</td><td>Danish</td><td>28 Apr</td><td class="earn">$22</td></tr>
-<tr><td>Social Kit</td><td>Hamza</td><td>29 Apr</td><td class="earn">$16</td></tr>
-
-</tbody>
-</table>
 </div>
 
 <div class="sales-section">
@@ -135,31 +111,40 @@ display:inline-block;animation:spin 1s linear infinite;
 </div>
 
 <div class="popup" id="popup">
-<h3>Withdraw USDT</h3>
+<h3>Withdraw</h3>
 <select id="network">
 <option value="">Select Network</option>
 <option>ERC20</option>
 <option>TRC20</option>
 </select>
-<input type="text" id="address" placeholder="USDT Address">
-<input type="number" id="amount" placeholder="Enter Amount ($)">
+<input type="text" id="address" placeholder="Address">
+<input type="number" id="amount" placeholder="Amount">
 <button onclick="submitWithdraw()">Confirm</button>
 </div>
 
 <script>
 
+// INIT DATA
+let balance = localStorage.getItem("balance") ? parseInt(localStorage.getItem("balance")) : 211;
+let sold = localStorage.getItem("sold") ? parseInt(localStorage.getItem("sold")) : 15;
+let history = localStorage.getItem("history") || "";
+
+// LOAD DATA
+document.getElementById("earn").innerText = "$"+balance;
+document.getElementById("sold").innerText = sold;
+document.getElementById("withdrawHistory").innerHTML += history;
+
+// OPEN POPUP
 function openWithdraw(){
 document.getElementById("popup").style.display="block";
 }
 
+// WITHDRAW FUNCTION
 function submitWithdraw(){
 
 let addr=document.getElementById("address").value;
 let net=document.getElementById("network").value;
 let amount=parseInt(document.getElementById("amount").value);
-
-let earnEl=document.getElementById("earn");
-let balance=parseInt(earnEl.innerText.replace("$",""));
 
 if(!addr||!net||!amount){
 alert("Fill all fields");
@@ -171,72 +156,35 @@ alert("Insufficient Balance");
 return;
 }
 
-let table=document.getElementById("withdrawHistory");
-
-table.insertAdjacentHTML("beforeend",`
+// ADD ROW
+let row = `
 <tr>
 <td>$${amount}</td>
 <td><span class="loader"></span> Processing</td>
 </tr>
-`);
+`;
+
+document.getElementById("withdrawHistory").insertAdjacentHTML("beforeend", row);
 
 document.getElementById("popup").style.display="none";
 
+// UPDATE AFTER 3 SEC
 setTimeout(()=>{
-let rows=table.querySelectorAll("tr");
+let rows=document.querySelectorAll("#withdrawHistory tr");
 let last=rows[rows.length-1];
 
-last.cells[1].innerHTML="<span class='fade-success' style='color:green;'>✔ Successful</span>";
+last.cells[1].innerHTML="<span style='color:green;'>✔ Successful</span>";
 
-// deduct balance
-balance-=amount;
-earnEl.innerText="$"+balance;
+// DEDUCT BALANCE
+balance -= amount;
+document.getElementById("earn").innerText="$"+balance;
+
+// SAVE DATA
+localStorage.setItem("balance", balance);
+localStorage.setItem("history", document.getElementById("withdrawHistory").innerHTML);
 
 },3000);
 }
-
-/* AUTO SALES */
-const clients=["Ali","Usman","Ahmed","Zain","Hassan","Bilal","Sara","Areeba","Danish","Hamza"];
-const products=["Thumbnail","Banner","Logo","YT Cover","Gaming Design"];
-
-function addAutoSale(){
-let price=Math.floor(Math.random()*12)+1;
-let client=clients[Math.floor(Math.random()*clients.length)];
-let product=products[Math.floor(Math.random()*products.length)];
-
-let earn=document.getElementById("earn");
-let sold=document.getElementById("sold");
-
-let e=parseInt(earn.innerText.replace("$",""));
-let s=parseInt(sold.innerText);
-
-e+=price;
-s+=1;
-
-earn.innerText="$"+e;
-sold.innerText=s;
-
-let date=new Date().toLocaleDateString();
-
-document.getElementById("salesTable").insertAdjacentHTML("beforeend",`
-<tr>
-<td>${product}</td>
-<td>${client}</td>
-<td>${date}</td>
-<td class="earn">$${price}</td>
-</tr>
-`);
-}
-
-function randomLoop(){
-let time=(Math.floor(Math.random()*2)+1)*60*60*1000;
-setTimeout(()=>{
-addAutoSale();
-randomLoop();
-},time);
-}
-
-randomLoop();
 
 </script>
 
